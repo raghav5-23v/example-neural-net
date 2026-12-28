@@ -1,0 +1,32 @@
+spec: trainingobjects.model/1.1
+name: scratch-net
+description: A small neural network written from scratch in NumPy. Predicts one number from a table row.
+licence: MIT
+
+# What it can learn from, and what it can predict.
+accepts:
+  itemType: table_row
+  fields: [number, integer]
+dataFormat: csv
+
+# The two files the platform runs.
+entrypoints:
+  train: train.py
+  predict: predict.py
+
+# These become the settings on the training screen.
+hyperparameters:
+  hidden: { type: integer, label: Neurons per layer, default: 64, minimum: 4, maximum: 512 }
+  epochs: { type: integer, label: Epochs, default: 60, minimum: 1, maximum: 1000 }
+  batch: { type: integer, label: Rows per step, default: 128, minimum: 1, maximum: 4096 }
+  learning_rate: { type: number, label: Learning rate, default: 0.002, minimum: 0.000001, maximum: 1.0 }
+
+compute:
+  gpu: none
+  instanceTypes: [ml.c4.2xlarge]
+
+# A neural net can't read words or gaps, so the platform prepares the table this way first.
+requires:
+  missing: not_allowed
+  numbers: scaled
+  categories: one_hot
